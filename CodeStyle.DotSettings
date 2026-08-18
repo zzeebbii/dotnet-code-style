@@ -3,7 +3,24 @@
        Edit that file, not this one: every byte here is rewritten on each run. -->
   <s:String x:Key="/Default/CodeStyle/CodeCleanup/Profiles/=Reorder/@EntryIndexedValue">&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-16&quot;?&gt;&lt;Profile name=&quot;Reorder&quot;&gt;&lt;CSReorderTypeMembers&gt;True&lt;/CSReorderTypeMembers&gt;&lt;/Profile&gt;</s:String>
   <s:String x:Key="/Default/CodeStyle/CSharpFileLayoutPatterns/Pattern/@EntryValue">&lt;Patterns xmlns=&quot;urn:schemas-jetbrains-com:member-reordering-patterns&quot;&gt;
-  &lt;!-- Member order is semantically significant here: never reorder. --&gt;
+  &lt;!-- Member order is semantically significant here: never reorder. A pattern with
+       a Match but no Entry elements is how &quot;leave this type alone&quot; is expressed.
+
+       WARNING: only the Enum half of this works. HasAttribute does not match in
+       a TypePattern.Match on jb 2026.2.x — verified against the fully-qualified
+       name, the short name, a wildcard, Inherited true/false/absent, with and
+       without the Or wrapper, and with a real build rather than a skipped one.
+       In every case a StructLayout struct still had its fields reordered, which
+       for LayoutKind.Sequential silently changes the wire format. Kind Is=&quot;Struct&quot;
+       in the same position DOES protect, so the empty-pattern mechanism is fine;
+       it is the attribute matcher that is inert. The clause is kept because it
+       documents the intent and costs nothing, but do not rely on it: an interop
+       struct needs its own exclusion until this is solved.
+
+       Note for editors of this comment: XML forbids a double hyphen inside a
+       comment. Writing one here makes the whole pattern unparseable, and the
+       tool responds by silently falling back to ReSharper&#x27;s default layout
+       rather than erroring. Always re-run a probe after editing. --&gt;
   &lt;TypePattern DisplayName=&quot;Layout-sensitive types&quot; Priority=&quot;1000&quot;&gt;
     &lt;TypePattern.Match&gt;
       &lt;Or&gt;

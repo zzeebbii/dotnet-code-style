@@ -29,6 +29,8 @@ Use several ordered <Entry> elements instead of one sorted entry.
 
 from html import escape
 from pathlib import Path
+from xml.dom import minidom
+from xml.parsers.expat import ExpatError
 
 ROOT = Path(__file__).resolve().parent
 PATTERN = ROOT / "member-layout.xml"
@@ -62,6 +64,20 @@ xmlns:wpf="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
 
 
 def main() -> None:
+    # cleanupcode does not report a malformed pattern: it quietly falls back to
+    # ReSharper's default layout, so the reorder still "succeeds" while doing
+    # something entirely different. The easiest way to get there is a double
+    # hyphen inside an XML comment, which is illegal and unparseable. Refuse to
+    # generate from XML that does not parse, so the failure lands here instead.
+    try:
+        minidom.parse(str(PATTERN))
+    except ExpatError as error:
+        raise SystemExit(
+            f"error: {PATTERN.name} is not valid XML ({error}).\n"
+            "       A '--' inside an XML comment is the usual cause. Left as-is,\n"
+            "       cleanupcode would silently use its default layout instead."
+        )
+
     entries = (
         f'  <s:String x:Key="{PROFILE_KEY}">'
         f"{escape(PROFILE, quote=True)}</s:String>\n"

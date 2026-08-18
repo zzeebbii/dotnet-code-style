@@ -1,5 +1,22 @@
 <Patterns xmlns="urn:schemas-jetbrains-com:member-reordering-patterns">
-  <!-- Member order is semantically significant here: never reorder. -->
+  <!-- Member order is semantically significant here: never reorder. A pattern with
+       a Match but no Entry elements is how "leave this type alone" is expressed.
+
+       WARNING: only the Enum half of this works. HasAttribute does not match in
+       a TypePattern.Match on jb 2026.2.x — verified against the fully-qualified
+       name, the short name, a wildcard, Inherited true/false/absent, with and
+       without the Or wrapper, and with a real build rather than a skipped one.
+       In every case a StructLayout struct still had its fields reordered, which
+       for LayoutKind.Sequential silently changes the wire format. Kind Is="Struct"
+       in the same position DOES protect, so the empty-pattern mechanism is fine;
+       it is the attribute matcher that is inert. The clause is kept because it
+       documents the intent and costs nothing, but do not rely on it: an interop
+       struct needs its own exclusion until this is solved.
+
+       Note for editors of this comment: XML forbids a double hyphen inside a
+       comment. Writing one here makes the whole pattern unparseable, and the
+       tool responds by silently falling back to ReSharper's default layout
+       rather than erroring. Always re-run a probe after editing. -->
   <TypePattern DisplayName="Layout-sensitive types" Priority="1000">
     <TypePattern.Match>
       <Or>
