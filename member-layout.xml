@@ -1,0 +1,147 @@
+<Patterns xmlns="urn:schemas-jetbrains-com:member-reordering-patterns">
+  <!-- Member order is semantically significant here: never reorder. -->
+  <TypePattern DisplayName="Layout-sensitive types" Priority="1000">
+    <TypePattern.Match>
+      <Or>
+        <HasAttribute
+          CLRName="System.Runtime.InteropServices.StructLayoutAttribute"
+          Inherited="true"
+        />
+        <Kind Is="Enum" />
+      </Or>
+    </TypePattern.Match>
+  </TypePattern>
+
+  <!-- Everything else: kind, then accessibility, then alphabetical. -->
+  <TypePattern DisplayName="Default" Priority="100">
+    <Entry DisplayName="Constants">
+      <Entry.Match>
+        <Kind Is="Constant" />
+      </Entry.Match>
+      <Entry.SortBy>
+        <Access Order="Public Internal ProtectedInternal Protected Private" />
+        <Name />
+      </Entry.SortBy>
+    </Entry>
+
+    <Entry DisplayName="Static Fields">
+      <Entry.Match>
+        <And>
+          <Kind Is="Field" />
+          <Static />
+        </And>
+      </Entry.Match>
+      <Entry.SortBy>
+        <Readonly />
+        <Access Order="Public Internal ProtectedInternal Protected Private" />
+        <Name />
+      </Entry.SortBy>
+    </Entry>
+
+    <Entry DisplayName="Instance Fields">
+      <Entry.Match>
+        <Kind Is="Field" />
+      </Entry.Match>
+      <Entry.SortBy>
+        <Readonly />
+        <Access Order="Public Internal ProtectedInternal Protected Private" />
+        <Name />
+      </Entry.SortBy>
+    </Entry>
+
+    <Entry DisplayName="Constructors">
+      <Entry.Match>
+        <Kind Is="Constructor" />
+      </Entry.Match>
+      <Entry.SortBy>
+        <Static />
+      </Entry.SortBy>
+    </Entry>
+
+    <Entry DisplayName="Finalizer">
+      <Entry.Match>
+        <Kind Is="Destructor" />
+      </Entry.Match>
+    </Entry>
+
+    <!-- xUnit / IDisposable lifecycle: keep at the top, setup before teardown.
+         Two entries rather than one sorted entry — sort keys other than Access
+         do not accept an Order attribute. Both must precede the generic
+         Methods entry below, since the first matching entry wins. -->
+    <Entry DisplayName="Setup">
+      <Entry.Match>
+        <And>
+          <Kind Is="Method" />
+          <Name Is="^InitializeAsync$" />
+        </And>
+      </Entry.Match>
+    </Entry>
+
+    <Entry DisplayName="Teardown">
+      <Entry.Match>
+        <And>
+          <Kind Is="Method" />
+          <Name Is="^(DisposeAsync|Dispose)$" />
+        </And>
+      </Entry.Match>
+      <Entry.SortBy>
+        <Name />
+      </Entry.SortBy>
+    </Entry>
+
+    <Entry DisplayName="Delegates">
+      <Entry.Match>
+        <Kind Is="Delegate" />
+      </Entry.Match>
+      <Entry.SortBy>
+        <Access Order="Public Internal ProtectedInternal Protected Private" />
+        <Name />
+      </Entry.SortBy>
+    </Entry>
+
+    <Entry DisplayName="Events">
+      <Entry.Match>
+        <Kind Is="Event" />
+      </Entry.Match>
+      <Entry.SortBy>
+        <Access Order="Public Internal ProtectedInternal Protected Private" />
+        <Name />
+      </Entry.SortBy>
+    </Entry>
+
+    <Entry DisplayName="Properties and Indexers">
+      <Entry.Match>
+        <Or>
+          <Kind Is="Property" />
+          <Kind Is="Indexer" />
+        </Or>
+      </Entry.Match>
+      <Entry.SortBy>
+        <Access Order="Public Internal ProtectedInternal Protected Private" />
+        <Name />
+      </Entry.SortBy>
+    </Entry>
+
+    <Entry DisplayName="Methods">
+      <Entry.Match>
+        <Or>
+          <Kind Is="Method" />
+          <Kind Is="Operator" />
+        </Or>
+      </Entry.Match>
+      <Entry.SortBy>
+        <Access Order="Public Internal ProtectedInternal Protected Private" />
+        <Name />
+      </Entry.SortBy>
+    </Entry>
+
+    <Entry DisplayName="Nested Types">
+      <Entry.Match>
+        <Kind Is="Type" />
+      </Entry.Match>
+      <Entry.SortBy>
+        <Name />
+      </Entry.SortBy>
+    </Entry>
+  </TypePattern>
+</Patterns>
